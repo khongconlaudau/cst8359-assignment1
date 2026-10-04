@@ -1,0 +1,27 @@
+﻿@model IEnumerable<Assignment1.Models.Event>
+
+<h1>@ViewData["Heading"]</h1>
+
+<table class="table table-striped align-middle">
+    <thead>
+        <tr>
+            <th>Title</th>
+            <th>Date</th>
+            <th>Location</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.Title</td>
+                <td>@item.Date.ToString("MMM dd, yyyy ")</td>
+                <td>@item.Location</td>
+                <td class="text-end">
+                    <a class="btn btn-primary" asp-action="Manage" asp-route-id="@item.Id">Manage Attendees</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

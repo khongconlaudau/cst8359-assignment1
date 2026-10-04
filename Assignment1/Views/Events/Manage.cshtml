@@ -1,0 +1,55 @@
+﻿@model Assignment1.Models.Event
+
+<h1>Manage Attendees</h1>
+<h2>@ViewData["EventTitle"]</h2>
+<p>
+    <strong>Date:</strong> @Model.Date.ToString("MMM dd, yyyy ")<br />
+    <strong>Location:</strong> @Model.Location
+</p>
+
+<h3>Sign Up</h3>
+<form asp-action="Signup" asp-route-id="@Model.Id" method="post" class="mb-4" style="max-width: 32rem;">
+    <div class="mb-3">
+        <label class="form-label" for="Name">Name</label>
+        <input class="form-control" id="Name" name="Name" value="@ViewData["AttemptedName"]" />
+        <span class="text-danger">@Html.ValidationMessage("Name")</span>
+    </div>
+    <div class="mb-3">
+        <label class="form-label" for="Email">Email</label>
+        <input class="form-control" id="Email" name="Email" value="@ViewData["AttemptedEmail"]" />
+        <span class="text-danger">@Html.ValidationMessage("Email")</span>
+    </div>
+    <button type="submit" class="btn btn-success">Sign Up</button>
+</form>
+
+<h3>Current Attendees: @Model.Attendees.Count</h3>
+@if (Model.Attendees.Count == 0)
+{
+    <p>No attendees have signed up yet.</p>
+}
+else
+{
+    
+
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Email</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var attendee in Model.Attendees)
+            {
+                <tr>
+                    <td>@attendee.Name</td>
+                    <td>@attendee.Email</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<p class="mt-3">
+    <a asp-action="Index">Back to Event Manager</a>
+</p>
