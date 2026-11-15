@@ -1,0 +1,13 @@
+﻿@model Event
+
+<h1>Delete Event</h1>
+<p>Delete <strong>@Model.Title</strong>? Its @Model.Attendees.Count attendee(s) will be removed as well.</p>
+<p>
+    <strong>Date:</strong> @Model.Date.ToString("MMM dd, yyyy h:mm tt")<br />
+    <strong>Location:</strong> @Model.Location
+</p>
+
+<form asp-action="DeleteConfirmed" asp-route-id="@Model.Id" method="post">
+    <button type="submit" class="btn btn-danger">Delete</button>
+    <a class="btn btn-link" asp-action="Index">Cancel</a>
+</form>

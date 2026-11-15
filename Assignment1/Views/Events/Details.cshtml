@@ -1,36 +1,45 @@
-﻿@model Assignment1.Models.Event
+﻿@model Event
 
-<h1>Manage Attendees</h1>
-<h2>@ViewData["EventTitle"]</h2>
+<h1>@Model.Title</h1>
+
+@if (!string.IsNullOrEmpty(Model.BannerUrl))
+{
+    <img src="@Model.BannerUrl" alt="@Model.Title" class="img-fluid mb-3" style="max-height: 360px;" />
+}
+
+<p>@Model.Description</p>
 <p>
-    <strong>Date:</strong> @Model.Date.ToString("MMM dd, yyyy ")<br />
+    <strong>Date:</strong> @Model.Date.ToString("MMM dd, yyyy h:mm tt")<br />
     <strong>Location:</strong> @Model.Location
 </p>
 
-<h3>Sign Up</h3>
-<form asp-action="Signup" asp-route-id="@Model.Id" method="post" class="mb-4" style="max-width: 32rem;">
+<p>
+    <a class="btn btn-outline-secondary" asp-action="Edit" asp-route-id="@Model.Id">Edit</a>
+    <a class="btn btn-primary" asp-controller="Attendees" asp-action="Index" asp-route-eventId="@Model.Id">Manage Attendees</a>
+</p>
+
+<h2>Sign Up</h2>
+<form asp-controller="Attendees" asp-action="Create" asp-route-eventId="@Model.Id" method="post" class="mb-4" style="max-width: 32rem;">
     <div class="mb-3">
         <label class="form-label" for="Name">Name</label>
-        <input class="form-control" id="Name" name="Name" value="@ViewData["AttemptedName"]" />
+        <input class="form-control" id="Name" name="Name" />
         <span class="text-danger">@Html.ValidationMessage("Name")</span>
     </div>
     <div class="mb-3">
         <label class="form-label" for="Email">Email</label>
-        <input class="form-control" id="Email" name="Email" value="@ViewData["AttemptedEmail"]" />
+        <input class="form-control" id="Email" name="Email" />
         <span class="text-danger">@Html.ValidationMessage("Email")</span>
     </div>
     <button type="submit" class="btn btn-success">Sign Up</button>
 </form>
 
-<h3>Current Attendees: @Model.Attendees.Count</h3>
+<h2>Attendees (@Model.Attendees.Count)</h2>
 @if (Model.Attendees.Count == 0)
 {
     <p>No attendees have signed up yet.</p>
 }
 else
 {
-    
-
     <table class="table table-bordered">
         <thead>
             <tr>
@@ -39,7 +48,7 @@ else
             </tr>
         </thead>
         <tbody>
-            @foreach (var attendee in Model.Attendees)
+            @foreach (var attendee in Model.Attendees.OrderBy(a => a.Name))
             {
                 <tr>
                     <td>@attendee.Name</td>

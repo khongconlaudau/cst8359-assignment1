@@ -1,6 +1,10 @@
-﻿@model IEnumerable<Assignment1.Models.Event>
+﻿@model IEnumerable<Event>
 
-<h1>@ViewData["Heading"]</h1>
+<h1>Event Manager</h1>
+
+<p>
+    <a class="btn btn-primary" asp-action="Create">Create Event</a>
+</p>
 
 <table class="table table-striped align-middle">
     <thead>
@@ -8,6 +12,7 @@
             <th>Title</th>
             <th>Date</th>
             <th>Location</th>
+            <th>Attendees</th>
             <th></th>
         </tr>
     </thead>
@@ -16,10 +21,14 @@
         {
             <tr>
                 <td>@item.Title</td>
-                <td>@item.Date.ToString("MMM dd, yyyy ")</td>
+                <td>@item.Date.ToString("MMM dd, yyyy h:mm tt")</td>
                 <td>@item.Location</td>
+                <td>@item.Attendees.Count</td>
                 <td class="text-end">
-                    <a class="btn btn-primary" asp-action="Manage" asp-route-id="@item.Id">Manage Attendees</a>
+                    <a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@item.Id">Details</a>
+                    <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@item.Id">Edit</a>
+                    <a class="btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-id="@item.Id">Delete</a>
+                    <a class="btn btn-sm btn-primary" asp-controller="Attendees" asp-action="Index" asp-route-eventId="@item.Id">Attendees</a>
                 </td>
             </tr>
         }

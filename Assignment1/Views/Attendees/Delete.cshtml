@@ -1,0 +1,9 @@
+﻿@model Attendee
+
+<h1>Delete Attendee</h1>
+<p>Remove <strong>@Model.Name</strong> (@Model.Email) from @ViewData["EventTitle"]?</p>
+
+<form asp-action="DeleteConfirmed" asp-route-eventId="@Model.EventId" asp-route-id="@Model.Id" method="post">
+    <button type="submit" class="btn btn-danger">Delete</button>
+    <a class="btn btn-link" asp-action="Index" asp-route-eventId="@Model.EventId">Cancel</a>
+</form>
