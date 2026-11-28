@@ -7,9 +7,12 @@
     <strong>Location:</strong> @Model.Location
 </p>
 
-<p>
-    <a class="btn btn-success" asp-action="Create" asp-route-eventId="@Model.Id">Sign Up</a>
-</p>
+@if (User.IsInRole("Organizer"))
+{
+    <p>
+        <a class="btn btn-success" asp-action="Create" asp-route-eventId="@Model.Id">Add Attendee</a>
+    </p>
+}
 
 @if (Model.Attendees.Count == 0)
 {
@@ -22,7 +25,10 @@ else
             <tr>
                 <th>Name</th>
                 <th>Email</th>
-                <th></th>
+                @if (User.IsInRole("Organizer"))
+                {
+                    <th></th>
+                }
             </tr>
         </thead>
         <tbody>
@@ -31,10 +37,13 @@ else
                 <tr>
                     <td>@attendee.Name</td>
                     <td>@attendee.Email</td>
-                    <td class="text-end">
-                        <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-eventId="@Model.Id" asp-route-id="@attendee.Id">Edit</a>
-                        <a class="btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-eventId="@Model.Id" asp-route-id="@attendee.Id">Delete</a>
-                    </td>
+                    @if (User.IsInRole("Organizer"))
+                    {
+                        <td class="text-end">
+                            <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-eventId="@Model.Id" asp-route-id="@attendee.Id">Edit</a>
+                            <a class="btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-eventId="@Model.Id" asp-route-id="@attendee.Id">Remove</a>
+                        </td>
+                    }
                 </tr>
             }
         </tbody>

@@ -2,9 +2,12 @@
 
 <h1>Event Manager</h1>
 
-<p>
-    <a class="btn btn-primary" asp-action="Create">Create Event</a>
-</p>
+@if (User.IsInRole("Organizer"))
+{
+    <p>
+        <a class="btn btn-primary" asp-action="Create">Create New Event</a>
+    </p>
+}
 
 <table class="table table-striped align-middle">
     <thead>
@@ -25,10 +28,16 @@
                 <td>@item.Location</td>
                 <td>@item.Attendees.Count</td>
                 <td class="text-end">
-                    <a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@item.Id">Details</a>
-                    <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@item.Id">Edit</a>
-                    <a class="btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-id="@item.Id">Delete</a>
-                    <a class="btn btn-sm btn-primary" asp-controller="Attendees" asp-action="Index" asp-route-eventId="@item.Id">Attendees</a>
+                    <a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@item.Id">View</a>
+                    @if (User.IsInRole("Organizer"))
+                    {
+                        <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@item.Id">Edit</a>
+                        <a class="btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-id="@item.Id">Delete</a>
+                    }
+                    @if (User.Identity!.IsAuthenticated)
+                    {
+                        <a class="btn btn-sm btn-primary" asp-controller="Attendees" asp-action="Index" asp-route-eventId="@item.Id">Attendees</a>
+                    }
                 </td>
             </tr>
         }

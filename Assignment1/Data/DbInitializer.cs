@@ -1,19 +1,24 @@
 ﻿using Assignment1.Models;
-using Microsoft.EntityFrameworkCore.Infrastructure;
-using Microsoft.EntityFrameworkCore.Storage;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 
 namespace Assignment1.Data
 {
     public class DbInitializer
     {
-        public static void Initialize(ApplicationDbContext context)
+        public static async Task Initialize(IServiceProvider serviceProvider)
         {
-            context.Database.EnsureCreated();
-            var creator = context.Database.GetService<IRelationalDatabaseCreator>();
-            if (creator != null && !creator.HasTables())
-            {
-                creator.CreateTables();
-            }
+            var context = serviceProvider.GetRequiredService<ApplicationDbContext>();
+            var roleManager = serviceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+            var userManager = serviceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+
+            await context.Database.MigrateAsync();
+
+            await EnsureRole(roleManager, "Organizer");
+            await EnsureRole(roleManager, "Attendee");
+            await EnsureUser(userManager, "organizer@test.com", "Organizer1!", "Organizer");
+            await EnsureUser(userManager, "attendee@test.com", "Attendee1!", "Attendee");
+
             if (context.Events.Any())
             {
                 return;
@@ -46,7 +51,8 @@ namespace Assignment1.Data
                         new Attendee { Id = "tt-casey", Name = "Casey Roy", Email = "casey@example.com" },
                         new Attendee { Id = "tt-dana", Name = "Dana Cole", Email = "dana@example.com" }
                     }
-                },new Event
+                },
+                new Event
                 {
                     Title = "Hack Night",
                     Description = "An evening build session for student project teams.",
@@ -62,8 +68,47 @@ namespace Assignment1.Data
             };
 
             context.Events.AddRange(events);
-            context.SaveChanges();
+            await context.SaveChangesAsync();
+        }
 
+        private static async Task EnsureRole(RoleManager<IdentityRole> roleManager, string role)
+        {
+            if (!await roleManager.RoleExistsAsync(role))
+            {
+                var result = await roleManager.CreateAsync(new IdentityRole(role));
+                if (!result.Succeeded)
+                {
+                    throw new InvalidOperationException(string.Join(", ", result.Errors.Select(e => e.Description)));
+                }
+            }
+        }
+
+        private static async Task EnsureUser(UserManager<ApplicationUser> userManager, string email, string password, string role)
+        {
+            var user = await userManager.FindByEmailAsync(email);
+            if (user == null)
+            {
+                user = new ApplicationUser
+                {
+                    UserName = email,
+                    Email = email,
+                    EmailConfirmed = true
+                };
+                var result = await userManager.CreateAsync(user, password);
+                if (!result.Succeeded)
+                {
+                    throw new InvalidOperationException(string.Join(", ", result.Errors.Select(e => e.Description)));
+                }
+            }
+
+            if (!await userManager.IsInRoleAsync(user, role))
+            {
+                var result = await userManager.AddToRoleAsync(user, role);
+                if (!result.Succeeded)
+                {
+                    throw new InvalidOperationException(string.Join(", ", result.Errors.Select(e => e.Description)));
+                }
+            }
         }
     }
 }

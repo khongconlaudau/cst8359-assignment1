@@ -14,49 +14,73 @@
 </p>
 
 <p>
-    <a class="btn btn-outline-secondary" asp-action="Edit" asp-route-id="@Model.Id">Edit</a>
-    <a class="btn btn-primary" asp-controller="Attendees" asp-action="Index" asp-route-eventId="@Model.Id">Manage Attendees</a>
+    @if (User.IsInRole("Organizer"))
+    {
+        <a class="btn btn-outline-secondary" asp-action="Edit" asp-route-id="@Model.Id">Edit</a>
+        <a class="btn btn-outline-danger" asp-action="Delete" asp-route-id="@Model.Id">Delete</a>
+        <a class="btn btn-primary" asp-controller="Attendees" asp-action="Index" asp-route-eventId="@Model.Id">Manage Attendees</a>
+    }
+    else if (User.Identity!.IsAuthenticated)
+    {
+        <a class="btn btn-primary" asp-controller="Attendees" asp-action="Index" asp-route-eventId="@Model.Id">View Attendees</a>
+    }
 </p>
 
-<h2>Sign Up</h2>
-<form asp-controller="Attendees" asp-action="Create" asp-route-eventId="@Model.Id" method="post" class="mb-4" style="max-width: 32rem;">
-    <div class="mb-3">
-        <label class="form-label" for="Name">Name</label>
-        <input class="form-control" id="Name" name="Name" />
-        <span class="text-danger">@Html.ValidationMessage("Name")</span>
-    </div>
-    <div class="mb-3">
-        <label class="form-label" for="Email">Email</label>
-        <input class="form-control" id="Email" name="Email" />
-        <span class="text-danger">@Html.ValidationMessage("Email")</span>
-    </div>
-    <button type="submit" class="btn btn-success">Sign Up</button>
-</form>
-
-<h2>Attendees (@Model.Attendees.Count)</h2>
-@if (Model.Attendees.Count == 0)
+@if (User.IsInRole("Organizer"))
 {
-    <p>No attendees have signed up yet.</p>
+    <h2>Add Attendee</h2>
+    <form asp-controller="Attendees" asp-action="Create" asp-route-eventId="@Model.Id" method="post" class="mb-4" style="max-width: 32rem;">
+        <div class="mb-3">
+            <label class="form-label" for="Name">Name</label>
+            <input class="form-control" id="Name" name="Name" />
+            <span class="text-danger">@Html.ValidationMessage("Name")</span>
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="Email">Email</label>
+            <input class="form-control" id="Email" name="Email" />
+            <span class="text-danger">@Html.ValidationMessage("Email")</span>
+        </div>
+        <button type="submit" class="btn btn-success">Add Attendee</button>
+    </form>
 }
-else
+
+@if (User.Identity!.IsAuthenticated)
 {
-    <table class="table table-bordered">
-        <thead>
-            <tr>
-                <th>Name</th>
-                <th>Email</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var attendee in Model.Attendees.OrderBy(a => a.Name))
-            {
+    <h2>Attendees (@Model.Attendees.Count)</h2>
+    @if (Model.Attendees.Count == 0)
+    {
+        <p>No attendees have signed up yet.</p>
+    }
+    else
+    {
+        <table class="table table-bordered">
+            <thead>
                 <tr>
-                    <td>@attendee.Name</td>
-                    <td>@attendee.Email</td>
+                    <th>Name</th>
+                    <th>Email</th>
+                    @if (User.IsInRole("Organizer"))
+                    {
+                        <th></th>
+                    }
                 </tr>
-            }
-        </tbody>
-    </table>
+            </thead>
+            <tbody>
+                @foreach (var attendee in Model.Attendees.OrderBy(a => a.Name))
+                {
+                    <tr>
+                        <td>@attendee.Name</td>
+                        <td>@attendee.Email</td>
+                        @if (User.IsInRole("Organizer"))
+                        {
+                            <td class="text-end">
+                                <a class="btn btn-sm btn-outline-danger" asp-controller="Attendees" asp-action="Delete" asp-route-eventId="@Model.Id" asp-route-id="@attendee.Id">Remove</a>
+                            </td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
 }
 
 <p class="mt-3">

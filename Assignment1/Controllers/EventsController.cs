@@ -1,6 +1,7 @@
 ﻿using Assignment1.Data;
 using Assignment1.Models;
 using Assignment1.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -18,6 +19,7 @@ namespace Assignment1.Controllers
             _blobStorage = blobStorage;
         }
 
+        [AllowAnonymous]
         [HttpGet("")]
         public async Task<IActionResult> Index()
         {
@@ -30,6 +32,7 @@ namespace Assignment1.Controllers
         }
 
 
+        [AllowAnonymous]
         [HttpGet("{id:int}")]
         public async Task<IActionResult> Details(int id)
         {
@@ -46,7 +49,7 @@ namespace Assignment1.Controllers
             return View(ev);
         }
 
-
+        [Authorize(Roles = "Organizer")]
         [HttpGet("create")]
         public IActionResult Create()
         {
@@ -54,6 +57,7 @@ namespace Assignment1.Controllers
             return View(new Event { Date = DateTime.Today.AddHours(10) });
         }
 
+        [Authorize(Roles = "Organizer")]
         [HttpPost("create")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(
@@ -74,6 +78,7 @@ namespace Assignment1.Controllers
             return RedirectToAction(nameof(Index));
         }
 
+        [Authorize(Roles = "Organizer")]
         [HttpGet("{id:int}/edit")]
         public async Task<IActionResult> Edit(int id)
         {
@@ -86,7 +91,7 @@ namespace Assignment1.Controllers
             return View(ev);
         }
 
-
+        [Authorize(Roles = "Organizer")]
         [HttpPost("{id:int}/edit")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(
@@ -126,6 +131,7 @@ namespace Assignment1.Controllers
             return RedirectToAction(nameof(Details), new { id });
         }
 
+        [Authorize(Roles = "Organizer")]
         [HttpGet("{id:int}/delete")]
         public async Task<IActionResult> Delete(int id)
         {
@@ -140,6 +146,8 @@ namespace Assignment1.Controllers
             return View(ev);
         }
 
+
+        [Authorize(Roles = "Organizer")]
         [HttpPost("{id:int}/delete")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)

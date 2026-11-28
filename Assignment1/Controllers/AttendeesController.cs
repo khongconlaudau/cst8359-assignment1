@@ -1,5 +1,6 @@
 ﻿using Assignment1.Data;
 using Assignment1.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -15,6 +16,7 @@ namespace Assignment1.Controllers
             _context = context;
         }
 
+        [Authorize]
         [HttpGet("")]
         public async Task<IActionResult> Index(int eventId)
         {
@@ -29,6 +31,7 @@ namespace Assignment1.Controllers
             return View(ev);
         }
 
+        [Authorize(Roles = "Organizer")]
         [HttpGet("create")]
         public async Task<IActionResult> Create(int eventId)
         {
@@ -42,6 +45,7 @@ namespace Assignment1.Controllers
             return View(new Attendee { EventId = eventId });
         }
 
+        [Authorize(Roles = "Organizer")]
         [HttpPost("create")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(int eventId, [Bind("Name,Email")] Attendee attendee)
@@ -65,7 +69,7 @@ namespace Assignment1.Controllers
             return RedirectToAction("Details", "Events", new { id = eventId });
         }
 
-
+        [Authorize(Roles = "Organizer")]
         [HttpGet("{id}/edit")]
         public async Task<IActionResult> Edit(int eventId, string id)
         {
@@ -78,6 +82,8 @@ namespace Assignment1.Controllers
             ViewData["EventTitle"] = attendee.Event?.Title;
             return View(attendee);
         }
+
+        [Authorize(Roles = "Organizer")]
         [HttpPost("{id}/edit")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int eventId, string id, [Bind("Id,Name,Email")] Attendee attendee)
@@ -103,6 +109,9 @@ namespace Assignment1.Controllers
             await _context.SaveChangesAsync();
             return RedirectToAction(nameof(Index), new { eventId });
         }
+
+
+        [Authorize(Roles = "Organizer")]
         [HttpGet("{id}/delete")]
         public async Task<IActionResult> Delete(int eventId, string id)
         {
@@ -115,6 +124,9 @@ namespace Assignment1.Controllers
             ViewData["EventTitle"] = attendee.Event?.Title;
             return View(attendee);
         }
+
+
+        [Authorize(Roles = "Organizer")]
         [HttpPost("{id}/delete")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int eventId, string id)
@@ -129,6 +141,7 @@ namespace Assignment1.Controllers
             await _context.SaveChangesAsync();
             return RedirectToAction(nameof(Index), new { eventId });
         }
+
         private Task<Attendee?> FindAttendee(int eventId, string id)
         {
             return _context.Attendees
